@@ -1,3 +1,4 @@
+import {reportProgress,stopProgress} from './progress.js';
 const COLOR_MAP = {
   azul: "#38bdf8", blue: "#38bdf8", verde: "#34d399", green: "#34d399",
   roxo: "#a78bfa", purple: "#a78bfa", laranja: "#fb923c", orange: "#fb923c",
@@ -288,13 +289,16 @@ export const AISGOPlugin = {
   },
 
   async generatePng({ prompt, examples = [], context = {}, canvasEl = null, options = {} }) {
+    options.onProgress?.(0,3,'Carregando referências');
     let activeExamples = Array.isArray(examples) && examples.length > 0 ? examples : [];
     if (activeExamples.length === 0) {
       const loaded = await this.loadExamplesFromFile(options.baseUrl || "./", "aisgo-examples.json");
       if (loaded.length > 0) activeExamples = loaded;
     }
 
+    options.onProgress?.(1,3,'Referências preparadas');
     const plan = this.analyzeRequest(prompt, activeExamples, context);
+    options.onProgress?.(2,3,'Plano pronto; renderizando PNG');
     const pngDataUrl = await this.renderToPngDataUrl(plan, canvasEl, options);
     return {
       format: "image/png",
@@ -389,5 +393,5 @@ let busy=false;const generate31=AISGOPlugin.generatePng;AISGOPlugin.generatePng=
 
 export const curriculum=Object.freeze(['Carbon','Cobalt','Advance']);
 export function reward(scores){const weights=[.35,.20,.15,.10,.10,.10];if(!Array.isArray(scores)||scores.length!==6||scores.some(x=>!Number.isFinite(x)||x<0||x>100))throw Error('Avaliações inválidas');return scores.reduce((a,x,i)=>a+x*weights[i],0);}
-export class TrainingCenter{constructor(adapter=null){this.adapter=adapter;this.state='untrained';this.level=0;this.history=[];this.stopped=false;}status(){return {state:this.state,level:curriculum[this.level]||'complete',history:[...this.history]};}stop(){this.stopped=true;}async run({target=90,maxSteps=20}={}){if(this.state==='running')throw Error('Treinamento em andamento');if(!this.adapter||!['trainStep','evaluate','checkpoint'].every(k=>typeof this.adapter[k]==='function')){this.state='awaiting-model';return this.status();}if(!Number.isFinite(target)||target<70||target>100||!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>10000)throw Error('Limites inválidos');this.state='running';this.stopped=false;try{for(let i=0;i<maxSteps&&!this.stopped&&this.level<3;i++){const level=curriculum[this.level];await this.adapter.trainStep(level);if(this.stopped)break;const scores=await this.adapter.evaluate(level);const score=reward(scores);this.history.push({level,score});if(score>=target&&scores[0]>=target){await this.adapter.checkpoint(level);this.level++;}}this.state=this.level===3?'complete':this.stopped?'stopped':'budget-reached';return this.status();}catch(e){this.state='error';throw e;}}async command(text,options){const m=String(text).trim().match(/^\/Plugin#AISGOTraining(?:\s+(Status|Stop))?$/i);if(!m)throw Error('Comando inválido');if(m[1]?.toLowerCase()==='status')return this.status();if(m[1]?.toLowerCase()==='stop'){this.stop();return this.status();}return this.run(options);}}
+export class TrainingCenter{constructor(adapter=null){this.adapter=adapter;this.state='untrained';this.level=0;this.history=[];this.stopped=false;}status(){return {state:this.state,level:curriculum[this.level]||'complete',history:[...this.history]};}stop(){this.stopped=true;}async run({target=90,maxSteps=20}={}){if(this.state==='running')throw Error('Treinamento em andamento');if(!this.adapter||!['trainStep','evaluate','checkpoint'].every(k=>typeof this.adapter[k]==='function')){this.state='awaiting-model';reportProgress('aisgo-training',0,3,'blocked','Aguardando modelo treinável');return this.status();}if(!Number.isFinite(target)||target<70||target>100||!Number.isInteger(maxSteps)||maxSteps<1||maxSteps>10000)throw Error('Limites inválidos');this.state='running';this.stopped=false;reportProgress('aisgo-training',this.level,3,'running','Níveis aprovados pelo adaptador');try{for(let i=0;i<maxSteps&&!this.stopped&&this.level<3;i++){const level=curriculum[this.level];await this.adapter.trainStep(level);if(this.stopped)break;const scores=await this.adapter.evaluate(level);const score=reward(scores);this.history.push({level,score});if(score>=target&&scores[0]>=target){await this.adapter.checkpoint(level);this.level++;reportProgress('aisgo-training',this.level,3,'running',level+' aprovado pelo adaptador');}}this.state=this.level===3?'complete':this.stopped?'stopped':'budget-reached';reportProgress('aisgo-training',this.level,3,this.state==='complete'?'reviewed':this.stopped?'cancelled':'blocked','Níveis aprovados pelo adaptador; qualidade não certificada');return this.status();}catch(e){this.state='error';stopProgress('aisgo-training','failed',e.message);throw e;}}async command(text,options){const m=String(text).trim().match(/^\/Plugin#AISGOTraining(?:\s+(Status|Stop))?$/i);if(!m)throw Error('Comando inválido');if(m[1]?.toLowerCase()==='status')return this.status();if(m[1]?.toLowerCase()==='stop'){this.stop();return this.status();}return this.run(options);}}
 export const AISGOTraining=new TrainingCenter();AISGOPlugin.training=AISGOTraining;

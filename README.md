@@ -89,3 +89,16 @@ Execute `node --test *tests.mjs` com Node 22. Os relatórios TESTES-*.txt guarda
 
 ## 7.7.0 RC2 — mídia
 Selecione Buscar microfones, depois uma entrada exposta pelo Android. O reconhecimento com faixa selecionada é experimental; se o navegador não respeitar a seleção use a opção automática ou um headset conectado. A transcrição é revisada antes do envio. Galeria e câmeras frontal/traseira são opções do seletor nativo; podem não estar disponíveis no hardware. Fotos JPEG/PNG/WebP de até 12 MiB são reduzidas e anexadas ao histórico criptografado; não são enviadas ao modelo nem à pesquisa, não há visão computacional. As fotos podem aumentar o tamanho de backups e sincronização opcional. Workflow atualizado é distribuído separadamente.
+
+## RC3 — LumenNeural
+Instalação inicial do runtime fixo via CDN pelo navegador, com Cache Storage separado do cache da interface, sem Actions. Consulte WLLAMA-README.md. Não inclui runtime nem modelo; teste real pendente. Não é um quarto plugin oficial.
+
+## 7.7.1 RC3 — inicialização automática
+
+- O instalador LumenNeural verifica o cache ao abrir uma sessão e tenta baixar o Wllama se faltar e houver internet. Não repete o download se os dois arquivos estiverem presentes. Use Plugin > Instalar motor Wllama para uma tentativa manual. O GGUF ainda precisa ser selecionado e carregado por sessão.
+- `Aprenda Tudo` inicia automaticamente uma fila de até 12 tópicos públicos de currículo inicial (português, matemática, história, geografia, arte, ciência, química, física, Python, Java, HTML, JavaScript). A fila respeita modo offline e preferências de pesquisa, pula tópicos já armazenados e pode ser retomada em outra abertura. Pesquisa em segundo plano enquanto a aba e conta estão ativas, com os limites existentes. Não equivale a pesquisar toda a internet ou treinar pesos. Fontes são guardadas nos registros já existentes.
+- `Manter entrada automática neste celular` fica selecionado no formulário. Entre uma vez com a senha correta. A chave AES-GCM não exportável é armazenada no IndexedDB separado; a senha não é armazenada. `Bloquear` revoga a chave lembrada. Desmarque a opção em dispositivos compartilhados. Quem acessar o navegador desbloqueado poderá abrir a conta, e scripts da mesma origem poderão usar a chave; não é uma barreira contra acesso ao dispositivo ou scripts maliciosos. A limpeza dos dados do site pode apagar as contas e a chave: faça backup criptografado antes de atualizar.
+- Testes automatizados: 234, incluindo criptografia real Web Crypto com armazenamento simulado, fila, cache simulado e concorrência do instalador. IndexedDB real do Android, CDN, Qwen e áudio não validados. Não há alteração dos pesos neurais.
+
+## 7.7.2 RC3 — painel de progresso
+Abra Progresso de instalação e tarefas acima do chat. Wllama: dois arquivos validados e cache concluído (3 etapas); GGUF: validação e carregamento (2 etapas). Não é percentual de bytes ou tempo restante. Aprenda Tudo conta os 12 assuntos de fato encontrados no acervo. UTS conta itens classificados, não pesos treinados; os treinadores contam níveis aprovados pelos adaptadores, que continuam pendentes de integração real. CNT conta questões avaliadas e rodadas. AISGO conta referências, planejamento e PNG recebido; falha/cancelamento não marca 100%. O progresso não garante qualidade neural nem inferência funcional.
