@@ -1,0 +1,1 @@
+{"id":"lumensync","name":"LumenSync","version":"2.0.0","targetHost":"LumenAI","entry":"lumensync-plugin.js","requiresNetwork":true,"training":false}

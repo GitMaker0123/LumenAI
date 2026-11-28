@@ -1,0 +1,2 @@
+// A trusted, bundled adapter may implement generate(prompt, context, signal). No remote requests here.
+let adapter=null;export function attachNeuralAdapter(a){if(a!==null&&typeof a?.generate!=='function')throw Error('Adaptador incompatível');adapter=a}export function neuralStatus(){return adapter?'adapter-ready':'awaiting-model'}export async function neuralReply(prompt,context,signal){if(!adapter)return null;const r=await adapter.generate(prompt,context,signal);if(typeof r!=='string'||r.length>32000)throw Error('Resposta neural inválida');return r}

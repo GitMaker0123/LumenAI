@@ -1,0 +1,14 @@
+{
+  "id": "lumenwork",
+  "name": "LumenWork",
+  "version": "3.0.0",
+  "targetHost": "LumenAI",
+  "entry": "lumenwork-plugin.js",
+  "modules": [
+    "Archiver",
+    "Codex",
+    "MultiWork"
+  ],
+  "offline": true,
+  "neural": false
+}

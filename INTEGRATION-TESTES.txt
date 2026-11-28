@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: crypto roundtrip, wrong password, user, revision, tampering
+ok 1 - crypto roundtrip, wrong password, user, revision, tampering
+  ---
+  duration_ms: 1118.826671
+  type: 'test'
+  ...
+# Subtest: config rejects unsafe urls and secret keys
+ok 2 - config rejects unsafe urls and secret keys
+  ---
+  duration_ms: 0.607746
+  type: 'test'
+  ...
+# Subtest: snapshot limit
+ok 3 - snapshot limit
+  ---
+  duration_ms: 55.636428
+  type: 'test'
+  ...
+# Subtest: two clients sync; no overwrite of unknown remote; local binding isolated
+ok 4 - two clients sync; no overwrite of unknown remote; local binding isolated
+  ---
+  duration_ms: 790.347444
+  type: 'test'
+  ...
+# Subtest: remote mock HTTP auth and CAS
+ok 5 - remote mock HTTP auth and CAS
+  ---
+  duration_ms: 26.321657
+  type: 'test'
+  ...
+# Subtest: decision states
+ok 6 - decision states
+  ---
+  duration_ms: 0.200942
+  type: 'test'
+  ...
+# Subtest: automatic push never initializes or downloads, stops at conflict
+ok 7 - automatic push never initializes or downloads, stops at conflict
+  ---
+  duration_ms: 494.300961
+  type: 'test'
+  ...
+# Subtest: network errors and expired session do not report success
+ok 8 - network errors and expired session do not report success
+  ---
+  duration_ms: 0.943944
+  type: 'test'
+  ...
+# Subtest: response limit rejects large body
+ok 9 - response limit rejects large body
+  ---
+  duration_ms: 19.865025
+  type: 'test'
+  ...
+# Subtest: local sync metadata excluded from encrypted payload
+ok 10 - local sync metadata excluded from encrypted payload
+  ---
+  duration_ms: 1.467557
+  type: 'test'
+  ...
+# Subtest: panel includes every referenced input
+ok 11 - panel includes every referenced input
+  ---
+  duration_ms: 0.8752
+  type: 'test'
+  ...
+# Subtest: backup roundtrip and wrong password
+ok 12 - backup roundtrip and wrong password
+  ---
+  duration_ms: 771.70534
+  type: 'test'
+  ...
+# Subtest: safe arithmetic
+ok 13 - safe arithmetic
+  ---
+  duration_ms: 0.946018
+  type: 'test'
+  ...
+# Subtest: memory ranking
+ok 14 - memory ranking
+  ---
+  duration_ms: 1.537419
+  type: 'test'
+  ...
+# Subtest: plugin registry and honest training state
+ok 15 - plugin registry and honest training state
+  ---
+  duration_ms: 1.025305
+  type: 'test'
+  ...
+# Subtest: factory profiles
+ok 16 - factory profiles
+  ---
+  duration_ms: 4.14338
+  type: 'test'
+  ...
+# Subtest: local text import
+ok 17 - local text import
+  ---
+  duration_ms: 1.094675
+  type: 'test'
+  ...
+# Subtest: neural adapter contract only
+ok 18 - neural adapter contract only
+  ---
+  duration_ms: 0.344256
+  type: 'test'
+  ...
+# Subtest: Luminous command integration
+ok 19 - Luminous command integration
+  ---
+  duration_ms: 1.904311
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2605.741465

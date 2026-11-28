@@ -1,0 +1,5 @@
+import {create,put,note,validateWork,update,packageProject} from './lumenwork-multiwork.js';import {template,inspect} from './lumenwork-codex.js';
+export const meta={name:'LumenWork',version:'3.0.0',modules:['Archiver','Codex','MultiWork']};
+export function state(data){return data.work??={projects:[]}}
+export function command(s,data){const m=s.match(/^\/(Work|Project|Code|Debug|Build|Zip|Unzip|Plugin#LumenWorkTraining)(?:\s+([\s\S]*))?$/i);if(!m)return null;const a=m[2]||'',w=state(data);switch(m[1].toLowerCase()){case 'plugin#lumenworktraining':return {text:'Aguardando modelo neural e adaptador de treinamento. Nenhum peso treinado.'};case 'project':if(a){const p=create(w,a);return {text:'Projeto criado: '+p.name}}return {text:w.projects.map(p=>p.name).join('\n')||'Nenhum projeto. Use /Project nome.'};default:return {text:'LumenWork — abra a aba Work: Archiver, Codex e MultiWork. Modelos locais; nenhum gerador neural conectado.'}}}
+export {create,put,note,validateWork,update,packageProject,template,inspect};
