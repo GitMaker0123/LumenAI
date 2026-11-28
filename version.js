@@ -1,1 +1,1 @@
-export const VERSION='3.0.3 Sync RC1';
+export const VERSION='5.0.0 Factory RC1';
