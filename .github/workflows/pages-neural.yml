@@ -1,0 +1,57 @@
+name: LumenAI Pages com motor neural
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: node --experimental-default-type=module --test *tests.mjs
+      - name: Preparar runtime Wllama 2.3.7
+        run: |
+          set -eu
+          tmp=$(mktemp -d)
+          npm pack @wllama/wllama@2.3.7 --pack-destination "$tmp"
+          tar -xzf "$tmp"/*.tgz -C "$tmp"
+          mkdir -p vendor/wllama
+          cp -R "$tmp/package/esm/." vendor/wllama/
+          cp "$tmp/package/LICENSE" vendor/wllama/LICENSE || cp "$tmp/package/LICENSE.md" vendor/wllama/LICENSE
+          test -s vendor/wllama/index.js
+          test -s vendor/wllama/single-thread/wllama.wasm
+          node --input-type=module -e "import fs from 'node:fs'; const b=fs.readFileSync('vendor/wllama/single-thread/wllama.wasm'); if(!WebAssembly.validate(b)) process.exit(1)"
+      - uses: actions/configure-pages@v6.0.0
+      - name: Preparar site
+        run: |
+          mkdir -p /tmp/lumen-site
+          cp *.html *.js *.css *.json *.webmanifest *.svg *.png /tmp/lumen-site/
+          cp -R vendor /tmp/lumen-site/
+          touch /tmp/lumen-site/.nojekyll
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: /tmp/lumen-site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
