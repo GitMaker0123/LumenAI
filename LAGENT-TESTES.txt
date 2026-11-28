@@ -1,0 +1,448 @@
+TAP version 13
+# Subtest: natural revision intent and original query
+ok 1 - natural revision intent and original query
+  ---
+  duration_ms: 3.942291
+  type: 'test'
+  ...
+# Subtest: successful reference persists, overrides ordinary answer offline
+ok 2 - successful reference persists, overrides ordinary answer offline
+  ---
+  duration_ms: 8.636875
+  type: 'test'
+  ...
+# Subtest: no network offline or opt-out
+ok 3 - no network offline or opt-out
+  ---
+  duration_ms: 0.310581
+  type: 'test'
+  ...
+# Subtest: privacy and absent context
+ok 4 - privacy and absent context
+  ---
+  duration_ms: 0.902139
+  type: 'test'
+  ...
+# Subtest: failed lookup not learned
+ok 5 - failed lookup not learned
+  ---
+  duration_ms: 0.848722
+  type: 'test'
+  ...
+# Subtest: dedup and validated encrypted backup
+ok 6 - dedup and validated encrypted backup
+  ---
+  duration_ms: 471.097922
+  type: 'test'
+  ...
+# Subtest: clear and review list
+ok 7 - clear and review list
+  ---
+  duration_ms: 1.388276
+  type: 'test'
+  ...
+# Subtest: Olá! Quem é você e o que consegue fazer?
+ok 8 - Olá! Quem é você e o que consegue fazer?
+  ---
+  duration_ms: 9.62591
+  type: 'test'
+  ...
+# Subtest: Quanto é 15 × 8 + 20?
+ok 9 - Quanto é 15 × 8 + 20?
+  ---
+  duration_ms: 1.342872
+  type: 'test'
+  ...
+# Subtest: Por que existem as estações do ano?
+ok 10 - Por que existem as estações do ano?
+  ---
+  duration_ms: 2.629751
+  type: 'test'
+  ...
+# Subtest: Crie uma função Python que some dois números.
+ok 11 - Crie uma função Python que some dois números.
+  ---
+  duration_ms: 0.331655
+  type: 'test'
+  ...
+# Subtest: Qual plugin você utiliza para compactar arquivos?
+ok 12 - Qual plugin você utiliza para compactar arquivos?
+  ---
+  duration_ms: 0.864589
+  type: 'test'
+  ...
+# Subtest: O que você faz quando não sabe responder uma pergunta?
+ok 13 - O que você faz quando não sabe responder uma pergunta?
+  ---
+  duration_ms: 0.266831
+  type: 'test'
+  ...
+# Subtest: Explique JavaScript
+ok 14 - Explique JavaScript
+  ---
+  duration_ms: 1.525001
+  type: 'test'
+  ...
+# Subtest: contexto Java
+ok 15 - contexto Java
+  ---
+  duration_ms: 0.538459
+  type: 'test'
+  ...
+# Subtest: offline desconhecido
+ok 16 - offline desconhecido
+  ---
+  duration_ms: 3.34907
+  type: 'test'
+  ...
+# Subtest: wiki mock
+ok 17 - wiki mock
+  ---
+  duration_ms: 1.323575
+  type: 'test'
+  ...
+# Subtest: wiki recusa URL estranha
+ok 18 - wiki recusa URL estranha
+  ---
+  duration_ms: 0.604547
+  type: 'test'
+  ...
+# Subtest: opt-in e fallback
+ok 19 - opt-in e fallback
+  ---
+  duration_ms: 3.32283
+  type: 'test'
+  ...
+# Subtest: alias conversation without internet
+ok 20 - alias conversation without internet
+  ---
+  duration_ms: 7.610354
+  type: 'test'
+  ...
+# Subtest: casual no web
+ok 21 - casual no web
+  ---
+  duration_ms: 1.82126
+  type: 'test'
+  ...
+# Subtest: actual project creation offline
+ok 22 - actual project creation offline
+  ---
+  duration_ms: 2.915316
+  type: 'test'
+  ...
+# Subtest: sync requires action
+ok 23 - sync requires action
+  ---
+  duration_ms: 0.260231
+  type: 'test'
+  ...
+# Subtest: status honest
+ok 24 - status honest
+  ---
+  duration_ms: 0.314997
+  type: 'test'
+  ...
+# Subtest: intent boundaries
+ok 25 - intent boundaries
+  ---
+  duration_ms: 0.165402
+  type: 'test'
+  ...
+# Subtest: crypto roundtrip, wrong password, user, revision, tampering
+ok 26 - crypto roundtrip, wrong password, user, revision, tampering
+  ---
+  duration_ms: 1102.774766
+  type: 'test'
+  ...
+# Subtest: config rejects unsafe urls and secret keys
+ok 27 - config rejects unsafe urls and secret keys
+  ---
+  duration_ms: 0.749452
+  type: 'test'
+  ...
+# Subtest: snapshot limit
+ok 28 - snapshot limit
+  ---
+  duration_ms: 145.660972
+  type: 'test'
+  ...
+# Subtest: two clients sync; no overwrite of unknown remote; local binding isolated
+ok 29 - two clients sync; no overwrite of unknown remote; local binding isolated
+  ---
+  duration_ms: 936.35747
+  type: 'test'
+  ...
+# Subtest: remote mock HTTP auth and CAS
+ok 30 - remote mock HTTP auth and CAS
+  ---
+  duration_ms: 25.894223
+  type: 'test'
+  ...
+# Subtest: decision states
+ok 31 - decision states
+  ---
+  duration_ms: 0.209881
+  type: 'test'
+  ...
+# Subtest: automatic push never initializes or downloads, stops at conflict
+ok 32 - automatic push never initializes or downloads, stops at conflict
+  ---
+  duration_ms: 728.727983
+  type: 'test'
+  ...
+# Subtest: network errors and expired session do not report success
+ok 33 - network errors and expired session do not report success
+  ---
+  duration_ms: 1.421868
+  type: 'test'
+  ...
+# Subtest: response limit rejects large body
+ok 34 - response limit rejects large body
+  ---
+  duration_ms: 83.496548
+  type: 'test'
+  ...
+# Subtest: local sync metadata excluded from encrypted payload
+ok 35 - local sync metadata excluded from encrypted payload
+  ---
+  duration_ms: 0.79553
+  type: 'test'
+  ...
+# Subtest: panel includes every referenced input
+ok 36 - panel includes every referenced input
+  ---
+  duration_ms: 1.129154
+  type: 'test'
+  ...
+# Subtest: loopback only
+ok 37 - loopback only
+  ---
+  duration_ms: 1.837467
+  type: 'test'
+  ...
+# Subtest: discover Qwen
+ok 38 - discover Qwen
+  ---
+  duration_ms: 0.749394
+  type: 'test'
+  ...
+# Subtest: reject incompatible model
+ok 39 - reject incompatible model
+  ---
+  duration_ms: 0.314916
+  type: 'test'
+  ...
+# Subtest: OpenAI compatible payload
+ok 40 - OpenAI compatible payload
+  ---
+  duration_ms: 0.611198
+  type: 'test'
+  ...
+# Subtest: automatic greeting using mobile neural engine
+ok 41 - automatic greeting using mobile neural engine
+  ---
+  duration_ms: 9.592201
+  type: 'test'
+  ...
+# Subtest: work route and fallback
+ok 42 - work route and fallback
+  ---
+  duration_ms: 4.659954
+  type: 'test'
+  ...
+# Subtest: factory prompt and direct generative adapter contract
+ok 43 - factory prompt and direct generative adapter contract
+  ---
+  duration_ms: 1.315013
+  type: 'test'
+  ...
+# Subtest: tool execution and source preserved
+ok 44 - tool execution and source preserved
+  ---
+  duration_ms: 0.397044
+  type: 'test'
+  ...
+# Subtest: unapproved tools and invalid output rejected
+ok 45 - unapproved tools and invalid output rejected
+  ---
+  duration_ms: 0.178929
+  type: 'test'
+  ...
+# Subtest: second tool cannot execute
+ok 46 - second tool cannot execute
+  ---
+  duration_ms: 0.164931
+  type: 'test'
+  ...
+# Subtest: local endpoint contract
+ok 47 - local endpoint contract
+  ---
+  duration_ms: 0.341571
+  type: 'test'
+  ...
+# Subtest: offline denies neural web tools and no external fetch
+ok 48 - offline denies neural web tools and no external fetch
+  ---
+  duration_ms: 8.288738
+  type: 'test'
+  ...
+# Subtest: private query cannot trigger external fetch
+ok 49 - private query cannot trigger external fetch
+  ---
+  duration_ms: 3.910796
+  type: 'test'
+  ...
+# Subtest: plain text response accepted without tool execution
+ok 50 - plain text response accepted without tool execution
+  ---
+  duration_ms: 1.411468
+  type: 'test'
+  ...
+# Subtest: invalid tool still rejected
+ok 51 - invalid tool still rejected
+  ---
+  duration_ms: 0.331933
+  type: 'test'
+  ...
+# Subtest: plain text after tool keeps source
+ok 52 - plain text after tool keeps source
+  ---
+  duration_ms: 0.278206
+  type: 'test'
+  ...
+# Subtest: probe checks model and inference parameters
+ok 53 - probe checks model and inference parameters
+  ---
+  duration_ms: 0.790853
+  type: 'test'
+  ...
+# Subtest: probe rejects unloaded model
+ok 54 - probe rejects unloaded model
+  ---
+  duration_ms: 0.539783
+  type: 'test'
+  ...
+# Subtest: correction note and disconnect
+ok 55 - correction note and disconnect
+  ---
+  duration_ms: 3.478524
+  type: 'test'
+  ...
+# Subtest: Sync and Work training independent of AISGO
+ok 56 - Sync and Work training independent of AISGO
+  ---
+  duration_ms: 0.440503
+  type: 'test'
+  ...
+# Subtest: backup roundtrip and wrong password
+ok 57 - backup roundtrip and wrong password
+  ---
+  duration_ms: 1199.555466
+  type: 'test'
+  ...
+# Subtest: safe arithmetic
+ok 58 - safe arithmetic
+  ---
+  duration_ms: 1.085075
+  type: 'test'
+  ...
+# Subtest: memory ranking
+ok 59 - memory ranking
+  ---
+  duration_ms: 1.606015
+  type: 'test'
+  ...
+# Subtest: plugin registry and honest training state
+ok 60 - plugin registry and honest training state
+  ---
+  duration_ms: 5.393841
+  type: 'test'
+  ...
+# Subtest: factory profiles
+ok 61 - factory profiles
+  ---
+  duration_ms: 4.868778
+  type: 'test'
+  ...
+# Subtest: local text import
+ok 62 - local text import
+  ---
+  duration_ms: 1.318171
+  type: 'test'
+  ...
+# Subtest: neural adapter contract only
+ok 63 - neural adapter contract only
+  ---
+  duration_ms: 0.695709
+  type: 'test'
+  ...
+# Subtest: Luminous command integration
+ok 64 - Luminous command integration
+  ---
+  duration_ms: 4.790933
+  type: 'test'
+  ...
+# Subtest: default and migration and opt out
+ok 65 - default and migration and opt out
+  ---
+  duration_ms: 1.529566
+  type: 'test'
+  ...
+# Subtest: wiki acquisition and offline recall and duplicate prevention
+ok 66 - wiki acquisition and offline recall and duplicate prevention
+  ---
+  duration_ms: 19.588618
+  type: 'test'
+  ...
+# Subtest: privacy filter and URL allowlist
+ok 67 - privacy filter and URL allowlist
+  ---
+  duration_ms: 0.464593
+  type: 'test'
+  ...
+# Subtest: offline and sensitive queries do not fetch
+ok 68 - offline and sensitive queries do not fetch
+  ---
+  duration_ms: 0.331301
+  type: 'test'
+  ...
+# Subtest: reject unrelated and forged wiki result
+ok 69 - reject unrelated and forged wiki result
+  ---
+  duration_ms: 0.800271
+  type: 'test'
+  ...
+# Subtest: github and commons public API results
+ok 70 - github and commons public API results
+  ---
+  duration_ms: 0.998835
+  type: 'test'
+  ...
+# Subtest: natural video and news search links
+ok 71 - natural video and news search links
+  ---
+  duration_ms: 2.097764
+  type: 'test'
+  ...
+# Subtest: bounded library and encrypted backup
+ok 72 - bounded library and encrypted backup
+  ---
+  duration_ms: 752.83176
+  type: 'test'
+  ...
+# Subtest: response limit
+ok 73 - response limit
+  ---
+  duration_ms: 0.93959
+  type: 'test'
+  ...
+1..73
+# tests 73
+# suites 0
+# pass 73
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3238.74757

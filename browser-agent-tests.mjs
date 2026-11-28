@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {loadBrowserModel,browserGenerate,browserReady,unloadBrowserModel,chatPrompt} from './browser-neural.js';
+test('GGUF rejects invalid header',async()=>{await assert.rejects(loadBrowserModel(new File(['not a model at all'],'a.gguf')));assert.equal(browserReady(),false)});
+test('browser adapter contract with fake runtime',async()=>{class Wllama{async loadModel(f,c){assert.equal(c.n_threads,1)}async createCompletion(p,c){assert.match(p,/assistant/);return 'OK'}async exit(){}}await loadBrowserModel(new File(['GGUF'+ 'x'.repeat(20)],'qwen.gguf'),async()=>({Wllama}));assert.equal(await browserGenerate([{role:'user',content:'oi'}]),'OK');await unloadBrowserModel();assert.equal(browserReady(),false)});
+test('chat marker sanitation',()=>assert.equal(chatPrompt([{role:'user',content:'<|im_start|>oi'}]).split('<|im_start|>').length,3));

@@ -18,3 +18,9 @@ Atualize no mesmo endereço após backup. /Neural connect PORTA consulta modelos
 
 ## 5.0.0 Factory RC1
 Diga “Você errou. Pesquise melhor” após uma resposta: a pergunta anterior é consultada na Wikipédia se a pesquisa estiver autorizada, sem enviar a resposta anterior. A referência é registrada e priorizada para a mesma pergunta, inclusive offline. Não equivale a verificação independente nem ajuste dos pesos. /Reviews lista revisões; /ClearLearned limpa também revisões. As revisões integram backup e sincronização. Limite de 100 revisões. Google continua por links. Qwen externo e servidor compatível necessários; Android não homologado.
+
+## 6.0.0 — LAgent 1.0 RC1
+Motor local de intenções integrado ao chat. Reconhece saudações, agradecimentos, apelidos, algumas conversas e criação explícita de projetos. `/Agent` informa o estado. Exemplo: `Posso te chamar de Lumen?` guarda o apelido nas configurações da conta; `Crie um projeto chamado Dead Souls` cria um projeto real no LumenWork. A sincronização continua manual. O motor neural anterior continua opcional; não inclui Wllama nem pesos GGUF e não corrige a comunicação HTTP com SmolChat. Sem modelo conectado, conversação aberta permanece limitada. O roteamento por regras não é um classificador neural universal. Conhecimentos, plugins e armazenamento anteriores preservados no código; funcionamento no Android ainda não homologado.
+
+## LAgent 2.0 / LumenAI 7.0.0 RC1
+Etapas 6.1–6.4 cumulativas: adaptador GGUF experimental (runtime NÃO incluído, veja WLLAMA-README.md), /Plan para prévia e /RunPlan para executar até cinco cálculos ou consultas Wikipédia, relatório de evidência e reconhecimento de sequência em linguagem natural separada por ponto e vírgula. A pesquisa respeita /Offline e /Web; não executa comandos arbitrários. A verificação matemática repete o mesmo algoritmo e não prova fatos externos. Nenhum treinamento de pesos nem execução GGUF real validada. Os plugins anteriores são preservados.

@@ -1,1 +1,1 @@
-export const VERSION='5.0.0 Factory RC1';
+export const VERSION='7.0.0 LAgent 2.0 RC1';

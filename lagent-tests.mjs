@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {LuminousAI} from './luminous.js';import {empty} from './db.js';import {classify,validAlias} from './lagent.js';
+const a=new LuminousAI(),chat={messages:[]};
+test('alias conversation without internet',async()=>{const d=empty();d.settings.offline=true;assert.match((await a.respond('Posso te chamar de Lumen?',d,chat)).text,/Pode me chamar de Lumen/);assert.equal(d.settings.agentAlias,'Lumen');assert.match((await a.respond('Como posso te chamar?',d,chat)).text,/Lumen/);assert.match((await a.respond('Oi',d,chat)).text,/Lumen/)});
+test('casual no web',async()=>{const d=empty();const old=globalThis.fetch;let count=0;globalThis.fetch=async()=>{count++;throw Error('network')};try{for(const q of ['Obrigado!','Qual sua opinião sobre jogos?','Estou triste','Tudo bem?'])assert.ok((await a.respond(q,d,chat)).text);assert.equal(count,0)}finally{globalThis.fetch=old}});
+test('actual project creation offline',async()=>{const d=empty();d.settings.offline=true;assert.match((await a.respond('Crie um projeto chamado Dead Souls',d,chat)).text,/Projeto criado/);assert.equal(d.work.projects[0].name,'Dead Souls')});
+test('sync requires action',async()=>{const d=empty();assert.match((await a.respond('Sincronize meus projetos',d,chat)).text,/Não enviei/)});
+test('status honest',async()=>{assert.match((await a.respond('/Agent',empty(),chat)).text,/não conectado/)});
+test('intent boundaries',()=>{assert.equal(classify('O que é Java?'),'other');assert.equal(classify('/Storage oi'),'command');assert.equal(validAlias('<script>'),null)});
