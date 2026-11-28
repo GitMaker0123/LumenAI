@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {safeRephrase,express,renderPrompt} from './neural-format.js';
+for(const [a,b,ok] of [['O valor é 42.','Resultado: 42.',true],['42','43',false],['42','42 e 43',false],['42 e 42','42',false],['Não sei.','É certo.',false],['Não encontrei.','Não encontrei uma resposta.',true],['Saturno é um planeta.','Saturno é um planeta.',true],['a','',false],['a',null,false],['a','{"x":1}',false],['a','[x]',false],['a','```x',false],['a','<|im_end|>',false],['a','https://example.org',false],['a','x'.repeat(300),false]])test('reformulação '+JSON.stringify([a,b]).slice(0,90),()=>assert.equal(safeRephrase(a,b),ok));
+test('papéis separados',()=>{const m=renderPrompt('pergunta','fato');assert.match(m[0].content,/Luminous/);assert.equal(JSON.parse(m[1].content).facts,'fato')});
+test('express gera texto quando permitido',async()=>assert.equal((await express('quanto',{text:'42'},async()=> 'Resultado: 42.')).text,'Resultado: 42.'));
+test('express rejeita números inventados',async()=>assert.equal((await express('quanto',{text:'42'},async()=> '43')).text,'42'));
+test('express conserva fonte sem inventar',async()=>assert.equal((await express('x',{text:'fonte',link:'https://example.org'},()=>assert.fail())).text,'fonte'));
+test('express falha de modelo preserva resultado',async()=>assert.equal((await express('x',{text:'fato'},async()=>{throw Error('falha')})).text,'fato'));

@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {LAgentPM} from './lagent-pm.js';import {empty} from './db.js';import {naturalCommand} from './pm-commands.js';import {COMPONENTS} from './uts.js';
+for(const [q,c] of [['Treine Tudo','/TrainAll'],['Luminous, treine tudo!','/TrainAll'],['Avalie Tudo','/EvaluateAll'],['Status UTS','/UTSStatus'],['Status do treinamento universal','/UTSStatus'],['Pare o treinamento','/UTSStop'],['Pause o treinamento','/UTSStop'],['Continue o treinamento','/TrainAll']])test('UTS comando '+q,()=>assert.equal(naturalCommand(q,empty(),{messages:[]}).input,c));
+test('UTS não intercepta pergunta',()=>assert.equal(naturalCommand('como treine tudo funciona?',empty(),{}).input,'como treine tudo funciona?'));
+test('UTS inventário único',()=>{assert.equal(COMPONENTS.length,18);assert.equal(new Set(COMPONENTS).size,18)});
+test('UTS relatório sem sucesso fictício',async()=>{const a=new LAgentPM(),d=empty();await a.respond('Treine Tudo',d,{messages:[]});assert.equal(d.utsReport.rows.length,18);assert.match(d.utsReport.rows.find(x=>x.name==='Luminous').status,/bloqueado/);assert.equal(a.modules.uts.active,false)});
+test('UTS preserva notas',async()=>{const a=new LAgentPM(),d=empty();d.notes=['segredo'];await a.respond('Avalie Tudo',d,{messages:[]});assert.deepEqual(d.notes,['segredo'])});
+test('UTS avaliação não chama treino',async()=>{const a=new LAgentPM(),d=empty();a.modules.training.run=()=>assert.fail();await a.respond('Avalie Tudo',d,{messages:[]});assert.ok(d.utsReport)});
+test('UTS status inicial',()=>assert.match(new LAgentPM().modules.uts.status(empty()).text,/não iniciado/));
+test('UTS evita execução simultânea',async()=>{const u=new LAgentPM().modules.uts;u.active=true;assert.match((await u.run(empty())).text,/já ativo/)});
+test('UTS interrupção sinalizada',()=>{const u=new LAgentPM().modules.uts;u.stop();assert.equal(u.stopRequested,true)});

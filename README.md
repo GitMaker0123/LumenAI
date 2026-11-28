@@ -1,3 +1,46 @@
+# LumenAI 7.7.0 — LAgent PM 2.4 RC1
+
+**Atualização cumulativa sobre 7.2.1.** MCE1809.
+
+A Luminous recebe mensagens e apresenta resultados. O PM mantém nove subplugins com registro de interfaces: Knowledge, Commands, Context, Reasoning, Storage, Learning, Generative Intelligence, GSA e Repare. É uma arquitetura modular de execução JavaScript, com dependências compartilhadas; não é um isolamento de processos ou nove modelos neurais independentes. A falha do Storage não impede o GSA de retornar referências. Repare restaura vínculos em memória a partir das fábricas existentes, testa os componentes e se desativa. Não altera código-fonte, não recupera dados apagados nem substitui um backup. Pode inicializar campos ausentes, mas preserva dados inválidos para diagnóstico. Se o próprio código do Repare ou o registro-base não puder ser carregado, a recuperação depende de reinstalar uma versão válida.
+
+## Instalação e comandos
+
+Exporte backup criptografado antes de substituir todos os arquivos no mesmo GitHub Pages. Preserve o endereço e não apague dados do navegador. Feche e reabra todas as abas antigas para a atualização do Service Worker. Veja os guias GSA-README.md e WLLAMA-README.md. A configuração do servidor Google, o runtime Wllama e os pesos/modelos de treinamento não acompanham o ZIP. O modo de regras continua funcionando independentemente.
+
+Comandos naturais (com ou sem o nome Luminous):
+- Repare
+- Status GSA
+- Procure e armazene informações sobre Saturno
+- Pesquise no Google sobre Saturno
+- Pesquise em segundo plano sobre Saturno
+- Mostre fila de aprendizado
+- Desative aprendizado em segundo plano / Ative aprendizado em segundo plano
+- Fique offline / Fique online
+- Treine os Plugins LumenWork e AISGO até seus níveis mais avançados
+- Treine a inteligência do LAgent
+
+O GSA consulta um endpoint HTTPS configurável, não uma API Google embutida. As consultas Wikipédia seguem automáticas por padrão; a API do Google permanece pendente de provedor autorizado. O aprendizado em segundo plano é uma fila de tópicos públicos solicitados, sem rastreamento permanente. Os dados salvos são criptografados pela infraestrutura da conta. A fila é temporária e o Android pode suspender timers de abas inativas.
+
+## Treinamento
+
+O comando conjunto executa LumenWork (Codex, MultiWork) e AISGO (Carbon, Cobalt, Advance) em sequência, com orçamento inicial de 20 etapas por nível do Work e 60 etapas totais do AISGO. Archiver e LumenSync não necessitam de treino neural. Uma falha de um plugin não impede o outro de ser tentado, salvo interrupção voluntária. O botão de interrupção solicita parada cooperativa, não encerra forçadamente operações de um adaptador. Sem adaptadores reais, retorna awaiting-model. A meta de aprovação é 90% nas métricas dos adaptadores; isso não prova qualidade universal.
+
+O treino da Generative Intelligence utiliza um currículo semente de 12 exemplos e 9 exemplos de avaliação separados, em três etapas (Compreensão, Respostas próprias, Ferramentas e contexto). Não são respostas predefinidas usadas em tempo de execução. O treinador é uma interface para adaptador externo que deve implementar `trainStep`, `evaluate` e `checkpoint`. Os exemplos são fornecidos ao adaptador. A geração usa o adaptador de inferência existente (GGUF/Wllama quando disponível, ou servidor local). Um modelo GGUF de inferência não é um treinador. Nenhum peso foi treinado nem gerado.
+
+Os adaptadores podem ser ligados por código confiável, por exemplo `new LAgentPM({training: new TrainingCoordinator({work: adaptadorWork, aisgo: adaptadorAISGO}), generative: new Generative(adaptadorLinguagem)})`. O treinador do AISGO retorna seis escores de 0 a 100; Work e Generative retornam escore de 0 a 1. Cada adaptador é responsável pelo treinamento real, avaliação e gravação de checkpoints. Não execute código de modelos ou adaptadores de origem desconhecida.
+
+## Testes
+
+`node --test *tests.mjs` (Node.js 22). Os 115 testes passaram: 95 cumulativos e 20 adicionais. Os testes de provedor e treinamento usam adaptadores simulados; testes de recuperação, regras, armazenamento/criptografia, interrupção e fila exercitam o código local. Nenhuma busca Google real, execução neural real, instalação PWA, consumo de memória ou persistência IndexedDB no Android foi homologada. O registro npm não pôde ser acessado neste ambiente, portanto o runtime Wllama continua ausente. Veja PM-AVANCADO-TESTES.txt.
+
+---
+## Histórico de versões (informações antigas podem ter sido substituídas pela atualização acima)
+
+# LumenAI 7.2.1 — LAgent PM 2.2 RC1
+
+Atualização: recuperação lexical de trechos, prompt generativo, fontes sem duplicação de artigos. Runtime Wllama não incluído; veja WLLAMA-README.md.
+
 # LumenAI 3.2.0 — Web Intelligence RC1
 Atualize a raiz do mesmo repositório GitHub Pages, após exportar backup criptografado. Feche todas as abas antigas para atualizar o Service Worker. Não limpe dados do navegador.
 
@@ -24,3 +67,25 @@ Motor local de intenções integrado ao chat. Reconhece saudações, agradecimen
 
 ## LAgent 2.0 / LumenAI 7.0.0 RC1
 Etapas 6.1–6.4 cumulativas: adaptador GGUF experimental (runtime NÃO incluído, veja WLLAMA-README.md), /Plan para prévia e /RunPlan para executar até cinco cálculos ou consultas Wikipédia, relatório de evidência e reconhecimento de sequência em linguagem natural separada por ponto e vírgula. A pesquisa respeita /Offline e /Web; não executa comandos arbitrários. A verificação matemática repete o mesmo algoritmo e não prova fatos externos. Nenhum treinamento de pesos nem execução GGUF real validada. Os plugins anteriores são preservados.
+
+## 7.2.1 — PluginModule e comandos naturais
+Luminous é uma fachada de apresentação; LAgentPM assume o fluxo de decisão. Os módulos existentes de conhecimento, comandos, contexto, raciocínio, memória, aprendizado e geração permanecem reutilizados. A reorganização em sete pacotes independentes não foi concluída.
+Exemplos: `Luminous Seus Status atuais`, `Luminous Procure e Armazene informações sobre Saturno`, `Luminous treine a AISGO`, `Luminous, fique offline`, `Fique online`. Os comandos com barra permanecem disponíveis. O reconhecimento usa regras, não entendimento semântico irrestrito. Pesquisas guardadas no fluxo da solicitação, não em execução contínua em segundo plano. Google permanece por links; API Wikipédia simulada nos testes. Runtime Wllama e modelo GGUF não incluídos; publicação via workflow experimental não validada. Treinamento neural real dos plugins não incluído.
+Testes: 95/95 via `node --test *tests.mjs`. Android e inferência real não homologados.
+
+## 7.7.0 — CNT
+See CNT-README.md for cooperative training, evaluation and limitations.
+
+## Sequência de candidatos 7.4.4–7.7.0 (não estáveis)
+
+- 7.4.4: UTS inventaria 18 componentes, executa diagnósticos e chama adaptadores disponíveis. Sem modelos, informa impedimentos. Pausar interrompe cooperativamente; continuar inicia novo ciclo, não retoma pesos inexistentes.
+- 7.5.0: reformulação cooperativa opcional via motor local conectado. Verificação numérica é heurística, não prova fidelidade factual. Runtime Wllama e GGUF não incluídos. Download do npm bloqueado por DNS no ambiente de desenvolvimento; workflow anterior permanece experimental.
+- 7.5.1: referências estruturadas em mensagens, com URLs HTTPS validadas, metadados e seção discreta. Gateway externo GSA continua exigindo configuração e credenciais do lado servidor. Wikipédia e GSA testados com respostas simuladas.
+- 7.6.0: controles de microfone e voz via Web Speech API. Online pode enviar áudio ao serviço do navegador. Offline exige pacote de reconhecimento local e voz local. O microfone envia a fala reconhecida e ativa resposta falada; o usuário pode parar/desativar. Os testes são de contrato com simuladores, não gravação ou reprodução real.
+- 7.7.0: ordenação e deduplicação de trechos de memória, preservação de relatórios CNT/UTS no backup e cancelamento de voz em operações de conta.
+- 7.7.0: validação automatizada de integração, cobertura de arquivos e casos de falha; candidata de validação, não liberação estável. Teste de navegação Chromium bloqueado por ERR_BLOCKED_BY_ADMINISTRATOR, inclusive localhost. Android real, inferência, treinamento de pesos, provedor Google e sincronização real continuam pendentes.
+
+Execute `node --test *tests.mjs` com Node 22. Os relatórios TESTES-*.txt guardam saídas de cada etapa. Faça backup antes de instalar; use somente o ZIP mais recente, se desejar experimentar. Não apague dados do site. A versão 8.0.0 está bloqueada até validação real.
+
+## 7.7.0 RC2 — mídia
+Selecione Buscar microfones, depois uma entrada exposta pelo Android. O reconhecimento com faixa selecionada é experimental; se o navegador não respeitar a seleção use a opção automática ou um headset conectado. A transcrição é revisada antes do envio. Galeria e câmeras frontal/traseira são opções do seletor nativo; podem não estar disponíveis no hardware. Fotos JPEG/PNG/WebP de até 12 MiB são reduzidas e anexadas ao histórico criptografado; não são enviadas ao modelo nem à pesquisa, não há visão computacional. As fotos podem aumentar o tamanho de backups e sincronização opcional. Workflow atualizado é distribuído separadamente.

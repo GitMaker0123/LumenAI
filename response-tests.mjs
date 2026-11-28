@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {relevantPassages,noteExcerpt,referenceContext} from './knowledge.js';import {FACTORY_PROMPT,runNeural} from './neural-engine.js';
+test('retrieval isolates relevant sentence',()=>{const n='A Terra orbita o Sol. Python utiliza indentação. Java usa classes.';assert.deepEqual(relevantPassages(n,'Como Python funciona?'),['Python utiliza indentação.']);assert.doesNotMatch(noteExcerpt([n],'Python'),/Terra|Java/)});
+test('no irrelevant memory',()=>assert.equal(noteExcerpt(['Java usa classes.'],'Como está Saturno?'),null));
+test('neural context contains selected facts',()=>{const r=referenceContext('Python',{messages:[]},['Python utiliza indentação. Java usa classes.'],null);assert.deepEqual(r.notes,['Python utiliza indentação.']);assert.match(r.factory,/Python/)});
+test('factory examples are not obligatory answers',()=>assert.match(FACTORY_PROMPT,/não scripts obrigatórios/));
+test('source without duplicating article',async()=>{let n=0;const r=await runNeural('Saturno',{},async()=>({text:'ARTIGO INTEIRO '.repeat(50),link:'https://pt.wikipedia.org/wiki/Saturno'}),async()=>++n===1?' {"tool":"wikipedia","query":"Saturno"}':'Saturno é um planeta.');assert.match(r.text,/Saturno é um planeta/);assert.match(r.text,/Fonte:/);assert.doesNotMatch(r.text,/ARTIGO INTEIRO/)});

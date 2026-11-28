@@ -1,0 +1,7 @@
+import {TrainingCenter} from './aisgo-plugin.js';
+import {WorkTraining} from './lumenwork-training.js';
+export class TrainingCoordinator {
+ constructor({aisgo=null,work=null}={}){this.aisgo=new TrainingCenter(aisgo);this.work=new WorkTraining(work);this.active=false;this.stopRequested=false;this.last=[]}
+ stop(){this.stopRequested=true;this.aisgo.stop();this.work.stop()}
+ async run(settings={}){if(this.active)return {text:'Treinamento conjunto já em andamento.'};this.active=true;this.stopRequested=false;const out=[];try{try{const r=await this.work.run({maxSteps:20,target:.9});out.push({name:'LumenWork',status:r.status,details:r.stages||[]})}catch(e){out.push({name:'LumenWork',status:'error',details:String(e.message)})}if(!this.stopRequested){if(settings.enabled===false)out.push({name:'AISGO',status:'disabled'});else try{const r=await this.aisgo.run({maxSteps:60,target:90});out.push({name:'AISGO',status:r.state,details:r.history})}catch(e){out.push({name:'AISGO',status:'error',details:String(e.message)})}}else out.push({name:'AISGO',status:'stopped'});this.last=out;return {text:'Treinamento conjunto — LumenWork (Codex → MultiWork) e AISGO (Carbon → Cobalt → Advance):\n'+out.map(x=>x.name+': '+x.status).join('\n')+'\n'+(out.every(x=>['complete','adapter-complete'].includes(x.status))?'Adaptadores reportaram conclusão; qualidade real exige validação independente.':'Treinamento máximo não confirmado. Modelos/adaptadores reais são necessários para alterar pesos.') }}finally{this.active=false}}
+}
