@@ -1,0 +1,203 @@
+name: LumenAI Ultimate - importar ZIP e publicar
+"on":
+  push:
+    branches: [main]
+    paths: [LumenAI-Ultimate.zip]
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Marque para copiar os arquivos para main e publicar. Desmarcado = somente validar.'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: lumenai-ultimate-pages
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Validar e extrair ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, stat, zipfile
+          from pathlib import Path, PurePosixPath
+          archive = Path('LumenAI-Ultimate.zip')
+          temp = Path(os.environ['RUNNER_TEMP']) / 'lumen-ultimate'
+          temp.mkdir(exist_ok=False)
+          extracted = temp / 'extracted'
+          extracted.mkdir()
+          if not archive.is_file() or archive.stat().st_size > 30*1024*1024:
+              raise SystemExit('ZIP ausente ou acima de 30 MiB.')
+          def safe(name):
+              return bool(re.fullmatch(r'[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*/[A-Za-z0-9_.-]+|[A-Za-z0-9_-][A-Za-z0-9_.-]*', name)) and all(not p.startswith('.') for p in PurePosixPath(name).parts)
+          allowed_roots = {'core','media','neural','plugins','catalog'}
+          with zipfile.ZipFile(archive) as z:
+              files = z.infolist()
+              if len(files)>500 or sum(x.file_size for x in files)>80*1024*1024:
+                  raise SystemExit('Limites de extração excedidos.')
+              names = [x.filename for x in files]
+              if len(names)!=len(set(names)) or len(names)!=len({x.lower() for x in names}):
+                  raise SystemExit('Caminhos duplicados.')
+              for x in files:
+                  if not safe(x.filename) or x.is_dir() or stat.S_ISLNK(x.external_attr>>16) or x.flag_bits&1 or x.file_size>15*1024*1024:
+                      raise SystemExit('Entrada ZIP inválida: '+x.filename)
+              manifest = json.loads(z.read('package-manifest.json'))
+              if manifest.get('format')!='lumen-ultimate-v1' or not isinstance(manifest.get('files'),dict):
+                  raise SystemExit('Manifesto inválido.')
+              entries = manifest['files']
+              if set(names)!=set(entries)|{'package-manifest.json'}:
+                  raise SystemExit('Conteúdo diferente do manifesto.')
+              required={'index.html','app.js','sw.js','Config.js','ConfigFabric.js','LApm.js','LuminousAPIs.js','LumenVoiceFem.js','LumenVoiceMasc.js','PluginAISGO.js','PluginLumenWork.js','PluginLumenSync.js','PluginComp.js'}
+              if not required.issubset(entries) or any(entries[p]['role']!='site' for p in required):
+                  raise SystemExit('Componentes essenciais ausentes.')
+              if not any(v['role']=='test' for v in entries.values()):
+                  raise SystemExit('Suíte de testes ausente.')
+              for name, info in entries.items():
+                  p = PurePosixPath(name)
+                  if len(p.parts)>1 and p.parts[0] not in allowed_roots:
+                      raise SystemExit('Categoria não permitida: '+name)
+                  if info['role']=='test':
+                      if len(p.parts)!=1 or not name.endswith('tests.mjs'):
+                          raise SystemExit('Teste inválido: '+name)
+                  elif info['role']=='site':
+                      if p.suffix not in {'.js','.html','.css','.png','.svg','.json','.webmanifest','.sql','.md'} or name.endswith('tests.mjs'):
+                          raise SystemExit('Tipo de arquivo não permitido: '+name)
+                  else:
+                      raise SystemExit('Categoria inválida.')
+                  data=z.read(name)
+                  if hashlib.sha256(data).hexdigest()!=info['sha256']:
+                      raise SystemExit('Hash divergente: '+name)
+                  target=extracted/name
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  target.write_bytes(data)
+          (temp/'manifest.json').write_text(json.dumps(manifest))
+          (temp/'archive.sha256').write_text(hashlib.sha256(archive.read_bytes()).hexdigest())
+          print('ZIP validado:',len(entries),'arquivos; versão',manifest['version'])
+          PY
+      - name: Testes automatizados e sintaxe
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/lumen-ultimate/extracted"
+          find . -type f -name '*.js' -print0 | xargs -0 -n1 node --experimental-default-type=module --check
+          node --experimental-default-type=module --test *tests.mjs
+      - name: Preparar site limpo (sem testes)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, shutil
+          from pathlib import Path
+          temp=Path(os.environ['RUNNER_TEMP'])/'lumen-ultimate'
+          out=temp/'validated'
+          site=out/'site'
+          site.mkdir(parents=True)
+          manifest=json.loads((temp/'manifest.json').read_text())
+          for name,info in manifest['files'].items():
+              if info['role']=='site':
+                  target=site/name
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(temp/'extracted'/name,target)
+          shutil.copyfile(temp/'archive.sha256',out/'archive.sha256')
+          shutil.copyfile(temp/'manifest.json',out/'manifest.json')
+          print('Site preparado:',sum(p.is_file() for p in site.rglob('*')),'arquivos')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumen-validated
+          path: ${{ runner.temp }}/lumen-ultimate/validated
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publicar == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: lumen-validated
+          path: ${{ runner.temp }}/lumen-validated
+      - uses: actions/configure-pages@v5
+      - name: Copiar site para raiz de main
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, shutil, subprocess
+          from pathlib import Path, PurePosixPath
+          root=Path.cwd().resolve()
+          validated=Path(os.environ['RUNNER_TEMP'])/'lumen-validated'
+          source=validated/'site'
+          expected=(validated/'archive.sha256').read_text().strip()
+          if hashlib.sha256((root/'LumenAI-Ultimate.zip').read_bytes()).hexdigest()!=expected:
+              raise SystemExit('O ZIP em main mudou; execute a validação da versão atual.')
+          manifest=json.loads((validated/'manifest.json').read_text())
+          paths=[]
+          for name,info in manifest['files'].items():
+              if info['role']!='site': continue
+              p=PurePosixPath(name)
+              if p.is_absolute() or any(part in ('..','.') or part.startswith('.') for part in p.parts):
+                  raise SystemExit('Caminho proibido: '+name)
+              src=source/name
+              if not src.is_file() or src.is_symlink() or hashlib.sha256(src.read_bytes()).hexdigest()!=info['sha256']:
+                  raise SystemExit('Artefato não confere: '+name)
+              target=root/name
+              if any(x.is_symlink() for x in [target,*target.parents] if x!=root.parent):
+                  raise SystemExit('Link simbólico no destino: '+name)
+              if not target.resolve().is_relative_to(root):
+                  raise SystemExit('Destino fora da raiz.')
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(src,target)
+              paths.append(name)
+          subprocess.run(['git','add','--',*paths],check=True)
+          print('Arquivos adicionados:',len(paths))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git diff --cached --quiet; then
+            echo 'Raiz já atualizada.'
+          else
+            git commit -m 'LumenAI Ultimate: importar ZIP validado'
+            git push origin HEAD:main
+          fi
+      - name: Preparar artefato do Pages
+        shell: bash
+        run: touch "$RUNNER_TEMP/lumen-validated/site/.nojekyll"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/lumen-validated/site
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
