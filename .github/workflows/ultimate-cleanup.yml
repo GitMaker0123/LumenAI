@@ -1,0 +1,205 @@
+name: LumenAI - limpar arquivos antigos
+"on":
+  workflow_dispatch:
+    inputs:
+      apagar:
+        description: 'Desmarcado = prévia. Marcado = remover somente arquivos antigos confirmados.'
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: lumenai-ultimate-pages
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Verificar ZIP e comparar arquivos
+        shell: bash
+        env:
+          APPLY_CLEANUP: ${{ inputs.apagar }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          LEGACY = """BROWSER_TESTS.json 7b2f83fb408a831c2bda574e253accce490e7ac0bd765bd063271ac9e79b1fca
+          CNT-README.md 8b6a7bfac691c8efe03cd38a15e5236949fdcacf0ef447ab261d8c0a109960d0
+          GSA-README.md 557a5e6ebdb32da8334d33a98fb2abacc40c15012cd4e4f3e6ef37186a7e8e16
+          LUMENSYNC-README.md be6f0c2fe7428fb8bcdbb6b4ed0c6c5533fc7beeef9d3c6fa41033de42085f31
+          LUMENWORK-TESTES.json 37b6143dd6d64231ffc110fdfbf71b7901dfd15c458f58f68ef916b3fed59159
+          LUMENWORK_TESTES.json 96ec04e0d13f24a002343795fad22cab770fa004192b97d288802fcb22cf804e
+          MANUAL.md bc2a0d7610f520cbbe1a3f152dfb88532a22b8e20e77a453b999b7e69eb25613
+          TESTES.json 08c78874de6fedcd7da8c9832103aec40b66c482d69049e7d74ce9b3355b42e8 08f93bb075ee5eaba08c42266792e5c88967e080f545ee47a5f2a080ca808b7c 5876a1cdf222459f45dcff6708359921958a73ef1beeb0686bd894c79e7dcb91 6c846a53b12f8003e7950b12076ec52b521e1f5dd8a32135bc4a03198db90f51 95ac21ab511adfdfc8cbb9cd9521e071d28706b011c0c27ab77a2541c411cd70 a246eeaea626075c7fdfbd679383a61414c3ec0cf814dfbf0c469873c2a92949 fcc8513bfda496c5790bbad332bd12f9e511f953ee9d04e2e842867c341b70c6 fe8ff9bfe423a1ab0b33285f5bd5f380f953d817a0087f61fa389e50e0561315
+          WLLAMA-README.md 2479c0aeb9652a847abe9f78784c2d327196bf4c02930994cae08b76d46c2f79 b982ac414b29861324f910e705859c6f6b30348ecda39b6f085fae9808da6429 d5d921910f06b38b75991de7f2e5846e74d983c6394ccebefb21a8ffec72f08f f632e86ffe73edd820f4272dcc6268024511f58fe102db0ee28c233247902038
+          adaptive-tests.mjs ea38e5d1f5f20002c389832d79767e28bb201ec462d2ae49424be3dc5c4e03d4
+          adaptive.js 279011ded31ae4a17a0cf893a7ffd3ec6bd5bcfd9af267c142a3d553094617b5 7143a04a27c9ba28303a318587a5f9295eb35cfad7c0ce9805715526dcc1a521
+          agent-plan.js 2cbe8f3d0630679696fc3da611918414050ecc39c528d7c232aa30bf4d38d4a8 d0dcaf135f4d3dc7e05bf1c2ae94cdd22428b8061153c40d3a0cafae57a3cd41 d3cb3bd1698a2f3eb38502d4114d08793beb2af4fb77709af485846491ba407a
+          aisgo-plugin.js 4bb79e8c4aaaf33c479fab15a962615dbfd3f52d4d94b64e9ef5f4e8ec43c7f2 d2642a499e9828ae12425816e0c8f3890f1f3218457093996239824b45a66291 e506b70d428bff0982fc44d4604ad9e28a6def8d9ae8ddd0b34b5553c7c81c95
+          aisgo-worker.js 524ef66274d2eae5eba3bdde09c680b255267a62be349dd785892f267edf7b7a b672db3e9162c6b5abb747ce33456ca51929f23f20ba6f27d431536a5a79f0e5
+          assistant-quality.js e9241ea3b7a1c4a916eaf8d5e9c37d48b2ca4aa37a8ab37540d5ff200307b375
+          browser-agent-tests.mjs c5d9f5bfb5e0af273dcff8a9b8158fd01ae7990c258e0243d651953d9a2d4ed0
+          browser-neural.js 2a08a200909bb96991be2b7bd154947e36c10bdc4165dbc9e114a61a1bf9a0fd 5915f25823bd83d3cd43e5dfc11f8cb2bb5f1aff9efc8193b2490a8f16bac560 a16e183bfcd00a36e199632845af7ea1abbeaf0c86fb88aeab077975bafc6aee b04bd4112c13c1bfab1c2814e4625df236ae892299e76b71eada398fe36a14c7 d632dfa3611d456b67cbb86681b9f7252356d49dc4eb9b483f6618246c8edb8b
+          cnt-tests.mjs c329bacf345bd5822a05139dbba7b13f1c96cd36ceb4f048df08c617d9e3e1f5
+          commands.js 05ceb81c6545081fbd5b8045489cd8f07d70873714121a636bc8b587a0b3b46a 2b94fcaa833ea6bddb6c87279c835638f188a06d1c1348a954f9886ad5e2a1c1 3703d35d73015f3d95dcdf81c37b522b78c3a35d05e3588b26c2d726918f421f 4bacc39942e8a8b28e05cca90c6adb78906f0e63d821e707427c59ddfd1837cb 4c808028baa6064405e749935cdf7beb755c6dd85419f637151c4256faa21bef 4c99e61e231a8fac3b20daf361f1050347bce30f8e65aaf28c562469b667b80b 5618bfac5a773aa323a6222666da57d6ad1b18c447f6009895b039b59c8daecf 806ad747da218df02c06eb8d5526c0155bb68e052d0103cc9e27cc98e05b6aee 8339ee5adc7f102a086df2259b32ad9008a611f23569583859d0275bb1536738 a827ea4d4af346cbebded0edd83ee0c5e836eaf4e3b2d1f23d67781f9cf3f677 d0410f32db192811e58ab523f6b5aa77d63d3071a01ace938d749b49957f2b66 d3533ebd8876469e5437cafe803863e6f73a3242daee2e7fb279722e8ab488c1 d4c84927b7ce0c0888b6dfaf56c3ad6ed775e0826f0eee481aa930d64aefa7dd
+          db.js 1325fa8e5af2774f3f5735dec84c7824ba0e04052c5c7aa48e1eaee28a821f4d 2857da294169a29b1087515f56caa4b0151ecb1cb80ce92bc080fe42ff1fa9d5 29a66564c2ef5c84b18beaf7c20351af477e3ff74ba0e927c2b74dc64c3014a4 498b3e9a567f72f0e1ec7dbbb24c7ce26cbb603d43c195454dcebe441536265f 4ca2e757fc2dd8d66aa7fb8e51f486137a443973aca87ed02bf096f4703365d8 650b48df63429de12f08cd68e504a489195cdde2e2b673ff6016a1321af8979d cd3c6f4c08c2c9cd1b0a300d31d30f53c6d842389bd69918431bf843b4ec03ea d0270064c28c837ccce921e4f9633165ff7820b875d5b723b621767d4895dcba
+          file-reader.js 1120ee78fef7d8207a9b61b2f6b2594725c626ce6d15f1c73567c7de5800eb18
+          full-media.js 8235c9b3946a82cd423b85d616463cb70a991871921082ae0858f491a63a04a2
+          gsa-config.js 103a16281503be90edf8ae0f7bd3c0be62de9df5be437ce4be7f2f9ba506879b
+          knowledge-tests.mjs a1c558a74624bba75257f8699a3c1f537ff8afb7ec59ac82ef02990c5ef1f870 fa8b8868e9b70dfb57a4c947b91d0650249d52f82db724912776d66c74bd47eb
+          knowledge.js 6724bd6553d66f8cc60f0e1932c54c8eb604be39d57b95da1fcc09c6e9d10a36 7a2ec4567b97a996874451a868bab7e64cbc46840a6a57fca5b46935ef907352 935738fe9c89315b7bceeace07e42c5b8fd74c31cb384c0773b583deea102362 bc7a190ed78cde902736f3b922a5bdec2d4ff9ad7ce08e900ce5e2bcc40369a4
+          lagent-pm.js 0034c88e2db0da5fa9ebfdce8fd7863ac708534f0da1e888ea59c31cc5ac5de0 0c94ba26add6a24adaab7a17f1fee28d875b2ad4a0e75162258645734f065ab6 35435842af5942cb216d11b478690587855dcdb3e87c2f2f710360f6b114ce2f 398f7455ca027af9a568c220564e982df7ea7353513f0a0459a054fc093feb4d 5114cde39ebd965c9fb99b8038e7a221def740617cb566ef9595737b525eb2dd 829316b589170aeeaa2c8c18d9ac9a1d8c6ebc80e14ff9ccb2b5c83d6ac7f3bb d595e72a0d202c442167778ff7c3641cbe2830a557b2d42c5c4d8757cec3b738 e1c84d51d7e06b07059d5c25bc49c53ceccb79801ce124c610c5155163e7f341 e42c2ab5d90b58c8cf875099270f4b03733ffc10249872913373f3e588bb1040 f7581930206eb755910d8456cbcbe787e285fe08c8142dba8ae2f4befb57cee7
+          lagent-tests.mjs a46fbd277aaf156acde8b93df26e10ad9ba3536170ce08206ccc2088f88b657c
+          lagent.js 013d5d5763934a20f68b66825a69c1d601d080aba2d9dcaf72faa8379f372a1f 2a177b5b7c4dc9bca10236c5710d1200d50bbdd26d157e9f681600a37518a57c 307575ce82377e60d89680615dcca0ea9254d9b95f2587cce82eb44219558737 3929a659814984305ed782603332b26c0cdb87f6fb5a75d2006b9e60ebdfe0f2 495afcdd79240f486e988b469036268e1fc8fd671374ee6c3d135361e81f6451 54f833accdc25901ed6276849ca10235a859279955190a64b3025e67cc800c92 55a68bd722d978380c0c92a110c1c3df398699f2f2069b7013486ce28640125c 7b41cb8d4492d536538448d1bb06c7185d8ceb2500b7377739d817e13b257fd2 d6d48553c26acac4afc9678a1c41e84fc07ffcf871e2d0fb3f8bb97cd8697150
+          language.js ce456030dccfd935c7e973806ff111a793702265f071081efe3439f1bd7f9fd4
+          lumen-neural-tests.mjs 8ee92e0d9f8f92ceeadbd8960aa28112e84dcbc9b9772f0d550416b936dd36db
+          lumen-neural.js 3fceab09d227daf01fafec224dfab79e3c5e86505a6004922b5384cda11a4a6d 7256e09b66ce9b14efbba774c3fccc8e49c47b211c541ac694f1770cd289f5fb d4c201bde9839b60b95c328e0d0ba10a4cf0b690373756b9ebe82d5210e48f3e f21fff768c83e4e8d6eb1f4f8b3eb1facb890e2579026a68cbc21a9d878c23ff
+          lumensync-auth.js 222fb4c7891b6280b763ab759561515a785b89ce90d1ae2e162b38883b35d5e4
+          lumensync-conflicts.js 8b97833c8e8ab208bc80f8d22f94fe25dc1ae89d386a2467350f24dbe1795489
+          lumensync-crypto.js ce51ebfb12f4698c2b4c6e8347092fb931763cba7139ccfb1275f0ced69eb245
+          lumensync-plugin.js 5637c4490a4b65332bac693b9be51980fc688b7bd93771b1083a50e2541855eb
+          lumensync-tests.mjs 99c0ae4c3ee56a8b1aa2c6ea3743a20a3f5ca15106b567f4f366d169e6e2f7ad
+          lumensync-ui.js 6b9426ef7fbb6785b16a03fe52a015b72679988d34f05f58c333a2f0bf4aa34c
+          lumenwork-archiver.js d0573035bc2697ddf26fb1ba5c7a236896f08d14fc8a58459d952bcdf325c49a
+          lumenwork-assets.js 9bee11027563c748713a25035d0c553d37bff44a975b0550014ff92728875541
+          lumenwork-codex.js 09571c6da978bbb99e5e78080a47e3d60624399d388f034e5f0c4ed931842534 cbd4779e7bffa6c5b3817dee7d2ba47d1b614499eab323e7988b4dee8212f6a1
+          lumenwork-multiwork.js db190ae661b96b39b675dce8e158bac7dc7616e8af4baeaf236e1b4e3c981934 df22ab20dee0d21b73d8eb13d21d1e64a2c198758a1c82a20a6b20bb83ea5475
+          lumenwork-plugin.js b73e0a04966981e67e78de00e5a9512a7767f306f203578c5a75e669c8114dfa e677b83c47d5752281394be72e9f840eeeb6c51a62ae7262e53ba69a69f10fad
+          lumenwork-training.js 07dba3b82e1239ce545be846e32330c82c4f234a0c71129c3794aec9e8a033be 833901652504c9df0a1fa85bfcc01410102c491adebbe9cbdf2fbb3a3a161648
+          lumenwork-ui.js 7a3292dfbd3a01f13e193dcbe29bbd89ba2e7dfc19a222380ce53d3266bba11c 8dce2efa559ef3f00454665bd0dfb0bb095e16d3ad71986a4709fb2c792e8bca
+          luminous.js 00de956b12e0f50e7b5a1cf22730806fec602eb1110375806c6b8b52f62e33f0 118b80c912354fe43dfedc17aa7a455d98a08b62ffae4139cf94ba67c753e193 36479c3ab540f4aeae724d654ab97c335ae455d9b1c567c0ea2fd859e008a360 476b84eb91deef6ff64d20f312347f038ecc8d4ea72fdf8e816db0093fb27625 5b3f54c1803c804c33083bb4e74bb5dd3b5b7630219f0138f24607bab1fa631c 5e6214e3c22ab83d1e21e97f13969def183a88b96d45b628fd99fe142aeaa7b4 7d73bdc42f626701969fa7128ee032a65e496e1bce5c7845b0d1cbc08757ff47 9a36a15975a1ce1cc9dae5da4be41316db484c345f959bcd279a2524eb8ae36f 9e3cc7fdddd204ea5e69025e16aa327b4f37231d3232fa49681fe48cebac23ea a2f81b49d155e4c87512d70ff043fa58673d803c91d7e050ec14ab8949bf6433 a4df2811f70888ca0cc2018052d5001b7531bf4599ee4e97184de85d2b80f43a a90fd7422b604cd3d384df82119d84390cbffcdb1bb16ef3cd9dec31b3176336 b21978c8230fcc0c288d577f74b23ab8d566393f8d12a21dd92d76bf85f366e3 c4e7692cbf96dbbbd364c3bf3b2d4a98c3f6a404ce49f26959d3e5c4572d7a46 c80a869e4c7bbdcb450165791a93fbc7f2e6ac3d2f3f8137c6b251c496f98340 ce1aa4c3b3d47ff604bb53de8c71d69a0a4ec52b2d54493cf63c673934c0e449 df62d2661a98c314738017fb0b3667093a094ff5f56a03c0b3d0baaa66214f57 fecb51cdef46b4bb0508ffc116de84a7c1a6e05809ec5929be57662d325cec0e ff1161586cc7cee3d94428598e8881426eb8375481ecc13e8def1bc103b4670d
+          media-tests.mjs fc1ec284425d1277e193bc91e5a52c1cfdd9a70d1c88d9d04a7adeb5a51c9589
+          media.js d3a8b95d872fe567b8d6dd991fbe371de37e352a5a17ce6e7b4fd5d1ab0206db
+          mobile-neural.js 07eb3cbd4bc77ec7b87ea6596ca22e0067753740d36761cbab7712f24b83b51c a70e7b7d39c772874e5eea69b5eae28c71c02ec7f6cb67cd5401716ac7f2845b
+          mobile-tests.mjs 6e9acbb818adacde9f66d85c33fc7a8f00073b42276bdc57786c62bb4306961f
+          neural-engine.js 44591f9521269dc6f41862e5e9e2c04078150a8d3df527c829ee0c1fefb39feb 4b846dc4656f1f0d638be06222a68df5bf74d4d3caa36b1faf67d5ff407d2933 b0f0c82f1f0d0df0988e82479c23a86b55873b8de14f417ed1ed5f92fadd925d bd9231a06cd898ed055f883369dfbb96d7549020eb882ec23b2a882258ee303d d340902e89b8aa353b7e1ce2f6c3f6364480770fb6b8e82e7f02c4d204cdcd42 e00f0768927bf22b0a4745a6f218fcf9d51bfc5bb563b83c61082ad978d8e28a f85697a5300d0fb122f103f03b597ba7b0b01ccdc9e3a4b4b9bbc885fd6ad304
+          neural-format-tests.mjs 483e20b33cab728487a8821d13380b293258df549ac42e4a481d7dff4ccc90f4
+          neural-format.js 1c6048347bd28714518e0c1c5937fa760163c34e1c50c1f5bebad5228f92942b
+          neural-tests.mjs ee2ed98635f8ac5ce5b0f8654c36d0207f8b71939b48da663d66522a5b70c31e
+          online-knowledge.js 6a21ef328228ec83021a8f91fdb103dab86cc86936f6b2f2a77838068a431d85
+          optimization-tests.mjs 0016e9b9eb047661b4f9e81ca8f11763583dd0fd9389869e17c5bd3bdb2d3fac
+          plan-tests.mjs 1878a7692f71d47b4250d7f34fa74f5c2b66b356d605e3be6e3e51be55b9ff00 716787d0f1bbbc3208234f403773111ce452dcb81ac8a429f81d403019136746 823cf9bbb026e95d50a74c1eaa45c3ffae3a75acc7328686aa5ee2b79f4500a9 ced04436f0831a94f2946ad2b3845415def1f2ebc8467b84095f55e37df7926d
+          plugin-loader.js 2d25f1ca548d639291d589ee064db8255e8a622416104ab6f31d2db49dd87283 57b0bdecd21360fd5231bf92b98ed1cb8612e8ceef6baf0a529cc26d393e3d6b 692a69ed279caa571beeee01e6f02db41d1c231792bbaee4d89caa26eb9845be 728bfddb0492f77325ee51663b7130ad027df3c1f61949b1367a2f50c178905b 736a8fadf017c769c95140aeabb63574e2c8b71548d4560a17eb715668beed4e 7c5496c25594055236927684a5b934a6cdeabd85977b5b1b4143ecd455e23e2f
+          pm-advanced-tests.mjs d5e0a96d396481e04bfb3ca0f9e71911f981ad17d4a27ddb9d7e7452a141550a
+          pm-commands.js 2bcb7f6784c7a2df1c2932f6cf8ed4f786f4dd31265fd3fc3083de7ec9cc3d0e 4d7a834e6e65307d3c601d7e7c7d8527f81a7bf9e220f7cd32f924792d65d224 94952575cd687d4dff3e3b10b25f9e85cff13ee808ceb038ec485b4cc1e9ec0d e2d8558e1d1976b4b0f247a38f860051dd03e65556f2e16c305440f97e599869 e648721fafc9ec4ed8a22a5bcd3a24d53ef6e8d4ce8803951178fa99a068315e e67418bc488aa9616e1475c514d3f459cf424dcc65f606276409242ae0267032
+          pm-cooperative.js 394653e3ff5d76216074ab59ba650db5c1ef10d87bfc5bb1c76ad364b51c301b 468f2b2d6ea86f1a19c0f4ab9d873e195ab35b4ae8b4da1d388eefe8fc8265e4
+          pm-curriculum.js d01b2038ba339df52daf653e15b971bbb0c38d5b947c2066f36f1de89368ff48
+          pm-generative.js a6f4aabdd031cb9f8ca7b06b83ac55e126e6e8dfa60339e3530e74c743ee1490 b4e596d99d90b340b6016f976f93eb81664a865ef62d89136dd098ac95857bcc b61553fc7e743e721d25d018c7c2a2f96e652605be46e7811309d8469dbd3c5a
+          pm-gsa.js 36f0344e13a08b114df1f4da43497f155f53d34c35f5a878040694e5c43c56d7 591cf143890be60ae4decf9096c0999bfc62f0e1926afdeb22060374d90903ba
+          pm-learning.js 3bc4b13cc94c0ea53c89206a209a731fbb7365c045393eb6694876a0feeb2732
+          pm-modules.js 3a24c97d3940b985b9a464d4f14fcbe69da3143f6d1dbefb9d9c039812bb206a 6ab7ab349f0268abcd0a55be3c9aad3fa46eb63251a71bfe46eacffff4759c72 ae12a2a2589920a72249696642ef012684b39a1b2e27e1ec4caa703749bbe352 f95f5dfeaa29b4bd201badb254a1997c330b178c8c5c851ddb8b5da8a6973318
+          pm-repare.js 70178e824560a155776213e120f9c8b39a2b2aa8b2247650ec98117a6eaeb59a
+          pm-storage.js b8108154c8300988d7bb70c2911cfd7d9bf95b4bc6f2942444698f194c7f2ce8 e6dfa683b89e25aaaaabc014be664d65ec349e0c9ecbdc97a433c2bb13cb651a
+          pm-tests.mjs 250ba69c75d9b55f1a0d143ec998e6597285c0b15d84ae55332083fd5418a30f d0198b309f1e679d6ee4dde4597c9627b5b694c0dfc53839a30eb65488550420 f3974c3112cd16aded504fb4eaa7c7b0bbf3ccb54fc488ea6b6b61d6abde6a15
+          pm-training.js 8c7c3e8f949f52d8a80bdeb649c1982dcca313f48ed77029d64a8bac0a0cf6bf 95e455bac820b238ebf440721568d45941677e3c7fd90a2254b721213922366b
+          progress-tests.mjs f9c44ec6d1dff567ae813373c3d1c7066b99d72ecc20c6851cd2fe6e051a1334
+          progress.js 4ef7b004be6c09db358ff1791842556bf733f69974ab7de93eb92cd0a8ce9892 9a8e7e8f51b5f9e6845a895a140b23a0020ede30e7130580c31e95b6d02c8e13 aa3a060955cd4de87dac89afaca71b21c93631305d456f4d3705be494e0419cb
+          quality-tests.mjs 281a88d6461f2e6fc8aa59853b2a73f3cbde63fb4be5cd8d6d65e2d61dad239f
+          reasoning.js 695130c8ee6743e843b7b83c550ba5f839ce0b820c7a9d4c755c815e4e401bdb
+          release-tests.mjs fc384a7175665eb4c2b3fbb6c25f52553c1bf360e44db697703ca10f770a77f9
+          response-tests.mjs f4d3daa3013fd6b0e99cdecf93ad5aff118b9a860a77b621a0c816cb2291e3cf
+          sources-tests.mjs e8abb86d1b132a106ea3886c82582613b004ed1906cf1dabf9f2fe8a3fc3f60e
+          sources.js c01a0ba641916db61aa79f729691cf1435313385d7df99f988a17f8a9c9facf4
+          startup-tests.mjs 57dfed28b4eb7ba3c86714ba9533e1b5f28ae1a888418b6c81a6bda1fd503f93
+          startup.js 3732cbef2eca43835da063ae1099ed62f6ea8a79eada585a98b1f62cd304f265 98dce5ee5563bf09a8b4eb3568d1a6070cf5c743340d177c7db71676a5dc845b fd79b0f49620a0a15cf7de06768ddf81d0d929affb1f598503d7a57bc65fd88d
+          tests.mjs 5a95d14b8e4506a1ca71f41836c80010454ef1027d5a62be5822e7dd887b33de 860a79f4a5288b71bfe98ef4c35f3e7eebf5e99d1b91f237c2e2ebdd75287266 915862fa7702f2f499eaca50fe64dd20a4d6978a51059b72a6b7d5d1f943bb80 98075113672a07db11163be9a5f3192a8a0e772906438eab5cb70c294f279f9d c93c2f3a6be54d9bc6da9f1aa504d7b7debaa3b6319a242d41ccf85c333558d0 f28f61b158ab88dfce4db10caa229240d0639797d979a9ddb0de8557393199bc
+          ui773-tests.mjs 251b1202a6158f564b1bb2cfb2bbcb9bfa67bda09037ada82fd3663bc54f12ba
+          uts-tests.mjs a5b3143aee9a4bca6bd741b4d4ab687aed66560d07ba6452368b337e270da6fa
+          uts.js 1680757a164ec00f0245dc24861af26cc6be40dde29d8a8b2fdeb7bdce7f5ca8 8212ae90eef69fcb97e9fb838cf60f3523764a4d7374b5d474bf6e956881f137 ff9ed78104b6e5937d908633ee80b7522d6dd52ed4e7376864608f460428fa3d
+          vault.js 471ba6e78021ba81c577865e1c0fe3698ee6b3cf686b81fa1c9cef5d41eb0a84
+          version.js 048246cfefc583bedb5e1f0d7cf1f2a09a0a6890da6aac1c4b664b783fcc2b3f 0493c60ce17ed21e08206502a078523d9c89e7eb47e0822519731bbf9950793f 06111255e309d634703f8584e259aca4dd71e8a3a085d214aacf2caba9329630 076827fbaaceaf1db4406691064bc209c753a05d5feb94ba82a19068448c636d 2e4f9e3aef808a32021a2d9b7ab640766b314a6d623270bf4a7ed568d09467b1 2f64fb3828440e57e855d0cfac38bb143b2f529bde88053629109f1b099b1615 3076f11ad0b1dbfad84c38715be1b91cdea8987f87da976b086b61e771e24cb2 308740141e0c465ef0f802961ad864c1959e46580cbdeefd8a57ef74bbede230 38dc5b06606ede985fdf1ed872e5b30414e0b1e9baaee28783c970dd71a62157 390b0dc4450a42f8d420e1127a0e289a3a1ff0fc8006d183de330a7bd37e1538 3915961d95fc1289a35c145cab271ed2bcef350776b18caa3c5d375e269611a4 4197e3cd3f5af80f0fe828a0f15b3b218ce576bf6bb92b98167ce74df3d7edc4 4255fabac0a5668dccc685d5cfd67d2cda58cad60f6c482f2d92a0159ec28471 49b969051cd51d9c2f090109381aa77c9ccd835d5598cb7fd4024d4db86166a6 4b7803e0fd08e061d54bd389d0b29bb7a164189b85965b4fa09477e47fcd6ef2 4fcd9ec3e5efece2b3b5930aed2c10054f2f9bb6d430ab711bb3430270d17817 5a53bd48b68c3ea35bd546dd3bdd5c60a2bd010c152c82427c9c708564b6e8f6 5a91cfbd92bd37ce79d4619ecf8a6659a2989d2305982900317178accdae962a 75509e67a326f45383214cc1f0374b1c2a991b134dc8292e847496fdd314c02c 80badfde894f4f813c52dc1e7364517d96c0ea0be1caa3d621302702cb13e44a 8746bdffa51df57fa37a575e3f8e18ca05abaf9c43cd3c20f38ad3f4429ed4eb 92ed71344f5d4bb45a1efbcc920575bb6edf88c29f6e4ed0486f6dd646cf155c 9d57c8f22c12392c6c778774dab3af7d96b495a39672e6b9b20731a84770284d b3e9cfe2f16ad0e15d87556e4dfcdee339f0c4e6eb755d62d85ff0be1803f804 b40061e9007cd87990eb89edb72575d94e44e130696a3c0ec264362f074732e0 b5ab85ceb1c035effec04e24cd858761a5d37ed07d9c6ddfa017626dd28f1355 c3b658f935bd1c471d4490a31da3fade3bad0b172b9f22a66ed1933e2de24340 c7bebb2559a6e702a40021746374e7f28475514ab8cc50eafc06d5a8bb0dd138 d099390ab3a4610adf6f41264d8a3cab987a087f99f386e38a633ed25b2dc945 dcfe49e26cf1cb31700004bd7251f3aa5d317891aebaf4bb2afcc3e680d3d63f e26ac320b63a315dd4baffe9a14e72086044cf4a6c23bc38b7d7cc048e9b8e89 e52bf8d030acef1aad8b53989efcb618afa7505a195b698cef022fa964ef981a ee86f5803bcbd48ab2557cdc7a7f4a8d71782ce55ea6dde04b0d8d5585f6ad1e eebcc5c5ab90cdd62d03308240d857d3dbfc761ae67fbf0ba588a14dc81eb56a f6162759438330f8f6eedab41cd7ed428cc19ef1976abeaaad6c7dcb31f8b70c f6663b13bfa7944b2cce4deeb07890eca1b37bb0f4d005caed7832997f56c7d0 f7f5f0d65e2ae875d10d9bf6af42deda9b9e1b7612a4a5c4fe8b9f886adfde77 fe3cf0af694bb3f07322645798e23ecd3490ad2958dd661d194de4cc8b017f14
+          voice-tests.mjs 26a2589b3be9d349cdc727a2ba620567319b419ee74d70f55bc5daa24a726ed3
+          voice.js 1a79144e85802a9899ebb054dc63f5d94e23a3622896f1cb2b1ccd67d6706e0c 217616f159bf9a8f684f9a440c4921ac22ac7d43e05b2e98203e462c7c0111de 3dc4a594b5ff6b594c0d6bb693196728f78c62e0a263b3afc1f8bcdbcdcde8a8
+          web-engine.js 624587715e17309e2fa0b5232074881351de4b41c432d5192d174026a04c6c21 b41c07ee3cbe87c97b1359d06d16f3abe31911efc336183c77c4e03a28377ef3
+          web-tests.mjs 44a31127fe4878a849c6be2500638a6e7c0f025b53235957fbeef25b5a761d51"""
+          import hashlib, io, json, os, re, stat, subprocess, zipfile
+          from pathlib import Path, PurePosixPath
+          ARCHIVE='LumenAI-Ultimate.zip'
+          MAX_ZIP=30*1024*1024
+          MAX_TOTAL=80*1024*1024
+          APPLY=os.environ.get('APPLY_CLEANUP','false')=='true'
+          def git(*args):
+              return subprocess.check_output(['git',*args])
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          def safe(n):
+              return isinstance(n,str) and bool(re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*',n)) and all(not p.startswith('.') for p in PurePosixPath(n).parts)
+          def managed(n):
+              p=PurePosixPath(n)
+              return safe(n) and (len(p.parts)==1 or p.parts[0] in {'core','media','neural','plugins','catalog'}) and p.suffix.lower() in {'.js','.mjs','.html','.css','.png','.svg','.json','.webmanifest','.sql','.md'} and p.name.lower() not in {'readme.md','license.md','package-manifest.json'}
+          def read_manifest(data):
+              if len(data)>MAX_ZIP: raise ValueError('ZIP grande demais')
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                  entries=z.infolist(); names=[x.filename for x in entries]
+                  if len(entries)>500 or sum(x.file_size for x in entries)>MAX_TOTAL or len(names)!=len(set(x.lower() for x in names)):
+                      raise ValueError('Limite ou duplicidade no ZIP')
+                  if any(not safe(x.filename) or x.is_dir() or stat.S_ISLNK(x.external_attr>>16) or x.flag_bits&1 or x.file_size>15*1024*1024 for x in entries):
+                      raise ValueError('Entrada ZIP inválida')
+                  m=json.loads(z.read('package-manifest.json'))
+                  if m.get('format')!='lumen-ultimate-v1' or not isinstance(m.get('files'),dict): raise ValueError('Manifesto inválido')
+                  files=m['files']
+                  if set(names)!=set(files)|{'package-manifest.json'}: raise ValueError('Manifesto incompleto')
+                  for n,v in files.items():
+                      if v.get('role') not in {'site','test'} or v.get('sha256')!=sha(z.read(n)): raise ValueError('Hash ou papel inválido: '+n)
+                  if any(files.get(n,{}).get('role')!='site' for n in ['index.html','app.js','sw.js','LApm.js','Config.js','PluginComp.js']): raise ValueError('Arquivos principais ausentes')
+                  return m
+          if git('status','--porcelain').strip(): raise SystemExit('Árvore de trabalho não está limpa.')
+          archive=Path(ARCHIVE)
+          if not archive.is_file() or archive.is_symlink() or archive.stat().st_size>MAX_ZIP: raise SystemExit('ZIP atual ausente ou inválido.')
+          current=read_manifest(archive.read_bytes())
+          keep={n:v['sha256'] for n,v in current['files'].items() if v['role']=='site'}
+          tracked=set(git('ls-files','-z').decode('utf-8','surrogateescape').rstrip('\0').split('\0'))
+          def regular(n):
+              p=Path(n)
+              return p.is_file() and not any(x.is_symlink() for x in [p,*p.parents])
+          for n,digest in keep.items():
+              if n not in tracked or not regular(n) or sha(Path(n).read_bytes())!=digest:
+                  raise SystemExit('Instalação atual não confere com o ZIP: '+n+'; execute o instalador primeiro.')
+          legacy={}
+          for line in LEGACY.splitlines():
+              n,*hashes=line.split(); legacy[n]=set(hashes)
+          # Versões futuras: aproveitar manifestos de até 30 revisões do ZIP no histórico.
+          for rev in git('log','-n','30','--format=%H','--',ARCHIVE).decode().splitlines():
+              try:
+                  obj=rev+':'+ARCHIVE
+                  if int(git('cat-file','-s',obj))>MAX_ZIP: continue
+                  old=read_manifest(git('show',obj))
+                  for n,v in old['files'].items():
+                      if managed(n): legacy.setdefault(n,set()).add(v['sha256'])
+              except (subprocess.CalledProcessError,ValueError,KeyError,TypeError,zipfile.BadZipFile) as e:
+                  print('ZIP histórico ignorado:',rev[:10],type(e).__name__)
+          remove=[]; changed=[]; protected=[]
+          for n in sorted(tracked):
+              if n in keep or n==ARCHIVE: continue
+              if not managed(n) or n not in legacy or not regular(n):
+                  protected.append(n); continue
+              if Path(n).stat().st_size<=MAX_TOTAL and sha(Path(n).read_bytes()) in legacy[n]: remove.append(n)
+              else: changed.append(n)
+          lines=['# LumenAI — limpeza de arquivos antigos','', 'Modo: '+('EXCLUSÃO' if APPLY else 'PRÉVIA'), 'Versão do ZIP: '+str(current.get('version','?')), '', f'Arquivos ativos verificados: {len(keep)}', f'Candidatos confirmados: {len(remove)}', f'Arquivos conhecidos mas alterados: {len(changed)}', f'Outros arquivos preservados: {len(protected)}', '', '## Candidatos', *['- `'+n+'`' for n in remove], '', '## Conhecidos, porém alterados (preservados)', *['- `'+n+'`' for n in changed], '', '## Outros preservados', *['- `'+json.dumps(n,ensure_ascii=True)[1:-1].replace('`','\\`')+'`' for n in protected]]
+          report='\n'.join(lines)+'\n'
+          print(report)
+          if os.environ.get('GITHUB_STEP_SUMMARY'):
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as f:f.write(report)
+          if APPLY and remove:
+              subprocess.run(['git','--literal-pathspecs','rm','--',*remove],check=True)
+              print('Remoções preparadas para commit:',len(remove))
+          else: print('Nenhum arquivo excluído.')
+          PY
+      - name: Registrar limpeza em main
+        if: inputs.apagar == true
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then
+            echo 'Nenhum arquivo obsoleto confirmado.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'LumenAI: remover arquivos obsoletos confirmados'
+          git push origin HEAD:main
