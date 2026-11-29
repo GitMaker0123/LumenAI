@@ -1,4 +1,0 @@
-import {publicURL} from './pm-gsa.js';
-export function sourcesOf(items){if(!Array.isArray(items))return [];const out=[],seen=new Set();for(const r of items.slice(0,20)){const url=publicURL(r?.url);if(!url||seen.has(url))continue;seen.add(url);out.push({url,title:typeof r.title==='string'&&r.title.trim()?r.title.trim().slice(0,200):new URL(url).hostname,...(typeof r.date==='string'?{date:r.date.slice(0,40)}:{}),...(typeof r.license==='string'?{license:r.license.slice(0,200)}:{}),...(typeof r.attribution==='string'?{attribution:r.attribution.slice(0,200)}:{})});if(out.length===10)break}return out}
-export function sourced(result,items){const sources=sourcesOf(items);return sources.length?{...result,sources}:result}
-export function sanitizeMessage(m){return {...m,sources:sourcesOf(m.sources)}}
