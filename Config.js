@@ -1,1 +1,1 @@
-export const CONFIG=Object.freeze({version:'8.0.0 RC1',release:'Ultimate Preview',language:'pt-BR',voiceProfile:'feminina',modelRecommended:'qwen2.5-1.5b-instruct-q4_k_m.gguf',modelLight:'qwen2.5-0.5b-instruct-q4_k_m.gguf',maxPlugins:12});
+export const CONFIG=Object.freeze({version:'8.0.0 RC2',release:'Ultimate Preview',language:'pt-BR',voiceProfile:'feminina',modelRecommended:'qwen2.5-1.5b-instruct-q4_k_m.gguf',modelLight:'qwen2.5-0.5b-instruct-q4_k_m.gguf',maxPlugins:12});

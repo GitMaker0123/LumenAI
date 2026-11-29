@@ -10,6 +10,6 @@ export function learningProgress(topics,hasTopic,paused,queue=0){const known=top
 export function progressLabel(p){if(!p)return 'Não iniciado';const states={running:'Em andamento',complete:'Concluído',paused:'Pausado',blocked:'Bloqueado',failed:'Falhou',cancelled:'Cancelado',waiting:'Aguardando',reviewed:'Inspecionado'};return `${p.percent===null?'':p.percent+'% · '}${states[p.state]||p.state}${p.detail?' — '+p.detail:''}`}
 
 // The service worker owns this exact cache and adds only its shell asset list.
-export const SHELL_FILE_COUNT=79;
-export const SHELL_CACHE_VERSION='8.0.0_Ultimate_RC1';
+export const SHELL_FILE_COUNT=80;
+export const SHELL_CACHE_VERSION='8.0.0_Ultimate_RC2';
 export async function shellProgress(cacheStorage,scope){if(!cacheStorage)return reportProgress('shell',0,SHELL_FILE_COUNT,'blocked','Cache indisponível');const name='lumen:'+scope+':'+SHELL_CACHE_VERSION;try{if(!(await cacheStorage.keys()).includes(name))return reportProgress('shell',0,SHELL_FILE_COUNT,'waiting','Aguardando cache desta versão');const cache=await cacheStorage.open(name);const done=Math.min((await cache.keys()).length,SHELL_FILE_COUNT);return reportProgress('shell',done,SHELL_FILE_COUNT,done===SHELL_FILE_COUNT?'complete':'running',`${done}/${SHELL_FILE_COUNT} arquivos do aplicativo no cache`)}catch(e){return stopProgress('shell','failed',e.message)}}
