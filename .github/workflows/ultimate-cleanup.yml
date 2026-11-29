@@ -28,7 +28,18 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          LEGACY = """BROWSER_TESTS.json 7b2f83fb408a831c2bda574e253accce490e7ac0bd765bd063271ac9e79b1fca
+          LEGACY = """AGENT2-TESTES.txt 110b8f2e4fc853b996f62b9152a08abd4f2dca1426a8e4bb8f60ad3d9e9921c2 1c61c05e58086cf0a085121a6256bc178d27b56248451bf6e75ff146c98d0d38 26282f79487227c04f0a50d3f4e1fdfbaeef4c31b22979969d87f1a94d69ee89 90b8ffca69355ef6efecddad1003ba22413e5712b497276d603653c86b3d83c5 f85fd2fb55b39d3218641aa90c86b3a8ce1326562eda923e3f3a7661e8de0ff4
+          FACTORY-TESTES.txt 004fe79c2989d06a7a2d89e22b255cb0d4bee073fa94fcd3c0c0b64c48b4c425
+          INTEGRATION-TESTES.txt f6622b01e55bafcad699c1f8382fb791b2701a87df5dbbf3bd250a23c5561228
+          KNOWLEDGE-TESTES.txt 83f07bbdd532efa7d0f6ccc759bb86482642e5df6f5a2490d819c551136e4483
+          LAGENT-TESTES.txt e862e47b54f8d41c3265eca307dd8da18a16e01b38a53c01c6aff162c8d593ca
+          LUMENSYNC-TESTES.txt 2ea9775506c1eb07b6e85bd35b2a593567dcd433889d6d57f58ac4f132dd2632
+          MOBILE-TESTES.txt 8d454c6130aabbff76049a08a4a6e6f11f12f8de76c51f135de07949f3c19a80
+          NEURAL-TESTES.txt c21dfb8182b81ad296ef9ec89dc53ed131d947d2c892524b5606275da82c6d2f
+          OPTIMIZATION-TESTES.txt bbc654e4237374f1d6e5e964f42e2014d749cb113f812847483081d3c7073344
+          WEB-TESTES.txt 3b31cd500ed6f1892fbea5a7ceb3a99b4549bbb53c0eab8f7d98d1d8ff4b5587
+          local-server.py b605be88e07a82d26e1f5e542f64f02cfd43154dc7891a82b596c670107f62d6
+          BROWSER_TESTS.json 7b2f83fb408a831c2bda574e253accce490e7ac0bd765bd063271ac9e79b1fca
           CNT-README.md 8b6a7bfac691c8efe03cd38a15e5236949fdcacf0ef447ab261d8c0a109960d0
           GSA-README.md 557a5e6ebdb32da8334d33a98fb2abacc40c15012cd4e4f3e6ef37186a7e8e16
           LUMENSYNC-README.md be6f0c2fe7428fb8bcdbb6b4ed0c6c5533fc7beeef9d3c6fa41033de42085f31
@@ -129,9 +140,11 @@ jobs:
               return hashlib.sha256(data).hexdigest()
           def safe(n):
               return isinstance(n,str) and bool(re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*(?:/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*',n)) and all(not p.startswith('.') for p in PurePosixPath(n).parts)
+          # v1.1: somente nomes exatos de relatórios e servidor local conhecidos.
+          EXTRA_LEGACY={'AGENT2-TESTES.txt', 'FACTORY-TESTES.txt', 'INTEGRATION-TESTES.txt', 'KNOWLEDGE-TESTES.txt', 'LAGENT-TESTES.txt', 'LUMENSYNC-TESTES.txt', 'MOBILE-TESTES.txt', 'NEURAL-TESTES.txt', 'OPTIMIZATION-TESTES.txt', 'WEB-TESTES.txt', 'local-server.py'}
           def managed(n):
               p=PurePosixPath(n)
-              return safe(n) and (len(p.parts)==1 or p.parts[0] in {'core','media','neural','plugins','catalog'}) and p.suffix.lower() in {'.js','.mjs','.html','.css','.png','.svg','.json','.webmanifest','.sql','.md'} and p.name.lower() not in {'readme.md','license.md','package-manifest.json'}
+              return safe(n) and (len(p.parts)==1 or p.parts[0] in {'core','media','neural','plugins','catalog'}) and (p.suffix.lower() in {'.js','.mjs','.html','.css','.png','.svg','.json','.webmanifest','.sql','.md'} or n in EXTRA_LEGACY) and p.name.lower() not in {'readme.md','license.md','package-manifest.json'}
           def read_manifest(data):
               if len(data)>MAX_ZIP: raise ValueError('ZIP grande demais')
               with zipfile.ZipFile(io.BytesIO(data)) as z:
