@@ -1,0 +1,1 @@
+import {AISGOPlugin} from './aisgo-plugin.js'; self.onmessage=async({data})=>{try{const result=await AISGOPlugin.generatePng({...data,options:{...data.options,onProgress:(done,total,detail)=>self.postMessage({progress:{done,total,detail}})}});self.postMessage({result});}catch(e){self.postMessage({error:e.message});}};

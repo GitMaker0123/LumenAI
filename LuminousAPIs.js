@@ -1,0 +1,2 @@
+// Public addresses only. Do not include API keys, passwords or personal tokens.
+export const APIS=Object.freeze({wikipedia:'https://pt.wikipedia.org/w/api.php',github:'https://api.github.com',commons:'https://commons.wikimedia.org/w/api.php',gsaEndpoint:'',wllamaVersion:'2.3.7',wllamaPrimary:'https://cdn.jsdelivr.net/npm/@wllama/wllama@2.3.7/esm/',wllamaMirror:'https://unpkg.com/@wllama/wllama@2.3.7/esm/',modelCatalog:'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF'});

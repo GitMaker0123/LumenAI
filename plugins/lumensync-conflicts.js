@@ -1,0 +1,2 @@
+export function decision(s){if(!s.remote)return s.base?'remote-missing':'first-upload';if(!s.base)return 'review-download';if(s.remoteChanged)return s.dirty?'conflict':'remote-newer';return s.dirty?'upload':'current'}
+export async function autoPush(engine,data,phrase){const s=await engine.inspect(data);if(decision(s)!=='upload')return {action:decision(s)};return {action:'uploaded',metadata:await engine.push(data,phrase)}}
